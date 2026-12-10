@@ -1,4 +1,6 @@
 mod inspire;
+mod research_candles;
+mod research_events;
 
 use laravel::schedule::{self, Schedule};
 
