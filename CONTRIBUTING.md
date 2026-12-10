@@ -33,6 +33,25 @@ The required **Issue, branch and commits** status checks Rust source changes reg
 
 If a test is not appropriate, add a line beginning `Rust test exception reason:` followed by a specific explanation to the PR description. The repository owner must post a standalone comment `Approve Rust test exception: <full commit SHA>` and rerun **Contribution policy**. This approval applies only to that PR head and is separate from guardrail approval.
 
+## Project structure
+
+Follow the existing Laravel Rust and Inertia conventions at framework entry points. Keep routes, handlers, commands, and migrations in their established directories even when they belong to the same feature.
+
+| What you are adding | Where it belongs |
+| --- | --- |
+| Application logic or an external data adapter | `src/services/`. Keep reusable logic here rather than in HTTP handlers or commands. See `src/services/polymarket.rs` for an existing adapter. |
+| Persistent model | `src/models/`. Keep its factory and policy with the model. |
+| HTTP endpoint | Declare the route in the appropriate module under `src/routes/`; put request handling in `src/http/handlers/`. |
+| CLI entry point | `src/console/`. Follow the registration pattern in `src/console/mod.rs` and delegate reusable work to a service. |
+| Database migration | Add a timestamped migration under `database/migrations/` and follow the existing registration in `src/app.rs`. |
+| Svelte page or component | Put Inertia pages in `resources/js/pages/`. Colocate a page-specific component with its page; use `resources/js/components/` when a component is shared across pages. |
+| Test or fixture | Put HTTP feature and service integration tests under `tests/` (see `tests/research.rs`); small unit tests can live beside the Rust code. Use `tests/fixtures/<feature>/` for small, deterministic inputs that can be redistributed. |
+| Documentation | Keep setup and usage in [README.md](README.md) and contribution conventions here. Use `docs/` if a topic needs a standalone guide, and link to it from the README. |
+
+Start with one clearly named module per responsibility. For example, a new news-feed adapter can live in `src/services/news_feed.rs`, with parsing and error cases in `tests/news_feed.rs` and a synthetic feed sample in `tests/fixtures/news_feed/`. A historical backtest can start in `src/services/backtest.rs`, with deterministic cases in `tests/backtest.rs` and a CLI entry point in `src/console/research_backtest.rs`. These paths are examples for new code, not existing modules. When a feature has several related files that change together (for example, multiple feed adapters and a shared parser), group them in a domain subdirectory such as `src/services/news/` rather than adding layers to a single-file feature.
+
+Commit source, migrations, documentation, and permitted test fixtures. Keep downloaded datasets, generated research results, caches, model outputs, and local research databases under the ignored `storage/app/` directory (for example, `storage/app/research/`) or in storage outside the checkout. Record how to reproduce results instead of committing those artifacts.
+
 ## Research
 
 Record the data source, research period and assumptions for each experiment. Use historical or simulated data for initial work. Discuss live trading or broker integration in a dedicated issue before implementation. Keep credentials, local environment files and data without redistribution rights out of the repository.
