@@ -10,8 +10,8 @@
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
         "types:check": "svelte-check --tsconfig ./tsconfig.json",
-        "check": "vp check resources vite.config.ts",
-        "check:fix": "vp check resources vite.config.ts --fix"
+        "check": "vp check resources svelte.config.js vite.config.ts",
+        "check:fix": "vp check resources svelte.config.js vite.config.ts --fix"
     },
     "dependencies": {
         "@inertiajs/svelte": "^3.8.0",
