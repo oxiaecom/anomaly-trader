@@ -18,6 +18,47 @@ npm run dev
 
 Open [localhost:8000](http://localhost:8000).
 
+## Desktop development (Tauri)
+
+From the repository root, build the existing Rust CLI and migrate a **separate**
+SQLite database. On macOS, install the Xcode command-line tools. Use the same
+Rust and Node versions as for web development and install the SQLite CLI for the
+offline fixture.
+
+```sh
+cargo build --locked --target-dir target
+APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL='sqlite://storage/app/desktop.sqlite?mode=rwc' \
+  ./target/debug/anomaly-trader migrate
+```
+
+Load this synthetic five-minute candle once into a fresh desktop database. It
+covers contract 19 at 14:00 UTC on 9 December 2026 and is not market data.
+
+```sh
+sqlite3 -bail storage/app/desktop.sqlite < tests/fixtures/desktop/candles.sql
+npm ci --prefix desktop
+npm run dev --prefix desktop
+```
+
+Click **Read candles**. The fixed sample query covers 14:00–15:00 UTC; the
+fixture returns one row with a close of `125.75`. Skip the fixture to test an
+empty database. For real data instead, run the historical import below with
+the desktop database URL and use `--instrument 19`.
+
+The shell embeds the Svelte build, so it opens no development or backend
+ports. Each read starts the worktree's existing CLI executable directly,
+runs only `research:read-candles` with fixed arguments, and collects its
+JSON lines. The CLI opens `storage/app/desktop.sqlite` read-only. It exits after
+each read; closing the window or quitting cancels and waits for an active
+read before the desktop app exits. The database remains on disk. The web
+server, queue worker, and regular CLI commands do not depend on the desktop
+app, and their database is unchanged.
+
+This is a development shell, not a packaged application. Rebuild the CLI
+after backend changes, and rerun the desktop command after frontend changes.
+The desktop checks are `npm run check --prefix desktop` and, after building
+the frontend, `cargo test --locked --manifest-path desktop/src-tauri/Cargo.toml`.
+
 ## Historical research pilot
 
 After migrating the database, import public Polymarket Perps trade candles and read them as newline-delimited JSON:
