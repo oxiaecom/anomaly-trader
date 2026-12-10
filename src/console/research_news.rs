@@ -59,3 +59,38 @@ async fn import_news(
     }
     Ok(())
 }
+
+/// Collect live news periodically until this process stops.
+#[command("research:collect-news", long_running)]
+async fn collect_news(
+    /// Source key; repeat to select multiple sources. Defaults to all sources.
+    #[arg(long)]
+    source: Vec<String>,
+    /// Override the bundled feed catalogue.
+    #[arg(long)]
+    catalogue: Option<String>,
+    /// Seconds to wait after each completed round.
+    #[arg(long, default_value_t = 300)]
+    interval: u32,
+    console: &mut Console,
+) -> laravel::Result<u8> {
+    if interval == 0 {
+        return Err(laravel::Error::msg("--interval must be positive"));
+    }
+    let feeds = news::select_sources(news::catalogue(catalogue.as_deref())?, &source)?;
+    let shutdown = console.trap_shutdown()?;
+    let interval = std::time::Duration::from_secs(interval.into());
+
+    tokio::select! {
+        biased;
+        _ = shutdown.wait() => {}
+        _ = news::collect(&feeds, interval, |feed, inserted, result| {
+            match result {
+                Ok(()) => console.line(format!("{}: success, {inserted} inserted", feed.key)),
+                Err(error) => console.line(format!("{}: failed, {inserted} inserted: {error}", feed.key)),
+            };
+        }) => {}
+    }
+    console.info("News collection stopped.");
+    Ok(130)
+}

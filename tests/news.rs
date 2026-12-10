@@ -189,3 +189,77 @@ async fn backfill_enriches_live_records_and_keeps_meaningful_query_parameters(ap
     assert_eq!(news::run(&source, Some(range), false).await?.inserted, 0);
     Ok(())
 }
+
+#[laravel::test]
+async fn collector_waits_between_rounds_and_retries_failed_sources(app: Application) -> laravel::Result<()> {
+    use std::time::Duration;
+
+    let _http = client::fake()
+        .with(
+            "example.org/feed",
+            client::sequence().push(503).push(
+                client::response()
+                    .body("<rss><channel><item><guid>retry</guid><title>Retry</title></item></channel></rss>"),
+            ),
+        )
+        .with(
+            "example.org/other",
+            client::response()
+                .body("<rss><channel><item><guid>stable</guid><title>Stable</title></item></channel></rss>"),
+        );
+    let feeds = [
+        source(),
+        Source {
+            key: "other".into(),
+            feed: "https://example.org/other".parse()?,
+            ..source()
+        },
+    ];
+    let _clock = app.freeze_time();
+    let (reports, mut observed) = tokio::sync::mpsc::unbounded_channel();
+    let collector = news::collect(&feeds, Duration::from_secs(60), |source, inserted, result| {
+        reports.send((source.key.clone(), inserted, result.is_ok())).unwrap();
+    });
+    tokio::pin!(collector);
+
+    let verify = async {
+        assert_eq!(observed.recv().await.unwrap(), ("fixture".into(), 0, false));
+        assert_eq!(observed.recv().await.unwrap(), ("other".into(), 1, true));
+        let first = SourceRecord::query().first_or_fail().await?;
+
+        // Pause only after the first SQLite round, so its I/O uses real Tokio time.
+        tokio::time::pause();
+        tokio::time::advance(Duration::from_secs(59)).await;
+        assert!(observed.try_recv().is_err());
+        let _later = app.travel(1.hours());
+        tokio::time::advance(Duration::from_secs(1)).await;
+        tokio::time::resume();
+
+        assert_eq!(observed.recv().await.unwrap(), ("fixture".into(), 1, true));
+        assert_eq!(observed.recv().await.unwrap(), ("other".into(), 0, true));
+        assert_eq!(
+            SourceRecord::query()
+                .filter(SourceRecord::id.eq(first.id))
+                .first_or_fail()
+                .await?
+                .retrieved_at,
+            first.retrieved_at
+        );
+        Ok(())
+    };
+    tokio::select! {
+        result = verify => result,
+        _ = &mut collector => panic!("collector stopped unexpectedly"),
+    }
+}
+
+#[test]
+fn collection_selects_known_source_keys_without_duplicates() {
+    let catalogue = news::catalogue(None).unwrap();
+    let key = catalogue[0].key.clone();
+    let selected = news::select_sources(catalogue, &[key.clone(), key.clone()]).unwrap();
+    assert_eq!(selected.len(), 1);
+    assert_eq!(selected[0].key, key);
+    assert!(news::select_sources(selected, &["unknown".into()]).is_err());
+    assert!(news::select_sources(Vec::new(), &[]).is_err());
+}
