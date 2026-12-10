@@ -24,6 +24,32 @@ Link the issue with `Closes #<issue>` in the pull request body. Include what cha
 
 Changes to `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.githooks/`, or `.github/workflows/` require the repository owner's approval of the current head commit. After reviewing the changes, the owner posts a standalone pull request comment in the form `Approve guardrail changes: <full commit SHA>` and reruns the **Contribution policy** workflow. A new head commit requires a new approval.
 
+### What authors report
+
+Include these sections in every PR description. Replace the prompts with facts, report only outcomes you observed, and keep private information and raw logs out of public descriptions.
+
+```markdown
+### AI contribution
+
+- AI: [Not used, or describe what AI did, such as drafting code or writing tests.]
+- Maintainer decisions: [Substantive scope or design decisions, or none to report.]
+
+### Verification
+
+- Local commands: [Exact commands and outcomes, or not run and why.]
+- Manual checks: [What you checked and the outcome, or not run and why.]
+- GitHub checks: [Names and outcomes on the PR head, or pending.]
+- Unverified acceptance criteria: [Which criteria and why, or none.]
+```
+
+### What reviewers verify
+
+Record the latest PR head commit SHA. Check the diff and relevant tests against the linked issue, agreed scope, and each acceptance criterion. Distinguish what the author reported, what you verified independently, and what GitHub checks reported for that commit.
+
+For each actionable finding, give the file and line, the scenario that exposes the problem, its impact, and the expected behavior. After fixes, recheck the findings and required GitHub checks on the new head. Note anything you could not verify.
+
+End with one outcome: **ready for merge**, **changes needed**, or **verification blocked**. Explain any remaining changes or blockers. The maintainer decides when to merge.
+
 ## Rust tests
 
 - A feature that adds or changes Rust behavior must test the new behavior and its relevant error cases.
