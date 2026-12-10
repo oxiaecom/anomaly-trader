@@ -24,6 +24,15 @@ Link the issue with `Closes #<issue>` in the pull request body. Include what cha
 
 Changes to `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.githooks/`, or `.github/workflows/` require the repository owner's approval of the current head commit. After reviewing the changes, the owner posts a standalone pull request comment in the form `Approve guardrail changes: <full commit SHA>` and reruns the **Contribution policy** workflow. A new head commit requires a new approval.
 
+## Rust tests
+
+- A feature that adds or changes Rust behavior must test the new behavior and its relevant error cases.
+- A Rust bug fix must include a regression test that fails against the old implementation and passes with the fix. Record the test command and both results in the pull request.
+
+The required **Issue, branch and commits** status checks Rust source changes regardless of PR title or branch type. It accepts a new or changed body of a function marked `#[test]`, `#[laravel::test]`, or `#[tokio::test]` (including attribute arguments), under `tests/` or inline. Formatting, comments, renames, moves, and test deletions alone do not count as test coverage. Reviewers still verify that the tests cover the behavior and that regression evidence is valid.
+
+If a test is not appropriate, add a line beginning `Rust test exception reason:` followed by a specific explanation to the PR description. The repository owner must post a standalone comment `Approve Rust test exception: <full commit SHA>` and rerun **Contribution policy**. This approval applies only to that PR head and is separate from guardrail approval.
+
 ## Research
 
 Record the data source, research period and assumptions for each experiment. Use historical or simulated data for initial work. Discuss live trading or broker integration in a dedicated issue before implementation. Keep credentials, local environment files and data without redistribution rights out of the repository.
