@@ -49,3 +49,62 @@ npm run build
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the issue and pull request workflow. The Laravel starter includes its [MIT license notice](LICENSE.md).
+
+### Research news feeds
+
+The [starter catalogue](src/services/news/catalogue.json) contains 100 public
+RSS and Atom endpoints. Multiple feeds from one publisher are separate sources;
+topic feeds can overlap. Run the verifier to see which endpoints are usable
+from your network and the date range and timestamp precision actually observed:
+
+```sh
+cargo run -- research:import-news --verify
+cargo run -- research:import-news --verify --from 2024-01-02 --through 2024-01-04
+```
+
+To build a dataset outside Git, use a fresh SQLite database and run migrations.
+For example, from a configured checkout:
+
+```sh
+news_dir="$(mktemp -d)"
+export DATABASE_URL="sqlite://${news_dir}/news.sqlite?mode=rwc"
+cargo run -- migrate
+cargo run -- research:import-news --source techcrunch --from 2024-01-02 --through 2024-01-04
+cargo run -- research:import-news --source techcrunch
+```
+
+Omit `--source` to import the whole catalogue. Dates are inclusive UTC days;
+a date-range import skips sources without a supported archive, rather than
+presenting recent feed entries as historical coverage. A nonzero exit status
+reports one or more source failures; successful sources and pages stay stored.
+Retry a failed source with `--source` and repeat the original date options if
+applicable. Use `--catalogue path/to/catalogue.json` to use your own source keys,
+publisher names and official HTTPS feed URLs. An optional `wordpress_archive`
+points to the publisher's WordPress posts API endpoint. Keep the source keys
+stable between imports.
+
+Records in `source_records` are independent of research events. The first
+retrieval timestamp and acquisition method (`live` or `archive`) are retained
+when the source key and entry ID or normalized URL match. URL matching ignores
+fragments and known tracking parameters (including `utm_*`); other query
+parameters and the original article reference are retained. A later import
+can fill in missing publication metadata or upgrade a date-only value to a
+timestamp without changing when or how the item first arrived. `published_at` is
+only set when a publication instant is known. Date-only values are stored in
+`publication_date`; a missing publication date stays null. Atom's update
+timestamp is not a publication timestamp. The importer does not store article
+bodies or summaries; a public feed URL does not grant redistribution rights.
+A successful archive request shows what the endpoint returned for that
+window, not that its historical index is complete or that items were available
+to the researcher at their publication time.
+
+Verification on 2026-12-10: 100 of 100 live feeds returned usable entries.
+The initial archive run for 2024-01-02 through 2024-01-04 UTC observed:
+
+| Source | Observed dates (UTC) | Records | Publication precision |
+| --- | --- | ---: | --- |
+| NASA | 2024-01-03 to 2024-01-04 | 18 | 18 with timestamps |
+| TechCrunch | 2024-01-02 to 2024-01-04 | 65 | 65 with timestamps |
+
+The other 98 feeds have no configured archive route; historical coverage for
+them was not verified.
