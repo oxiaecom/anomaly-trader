@@ -76,14 +76,7 @@ pub struct Report {
 pub async fn run(source: &Source, range: Option<DateRange>, verify: bool) -> laravel::Result<Report> {
     let mut report = Report::default();
     let Some(range) = range else {
-        let response = fetch(&source.feed).await?;
-        let retrieved = laravel::now().timestamp();
-        let base = Url::parse(response.url()).unwrap_or_else(|_| source.feed.clone());
-        let entries = feed::parse(&response.text(), &base)?;
-        if entries.is_empty() {
-            return Err(laravel::Error::msg("Feed returned no usable entries"));
-        }
-        record(source, entries, retrieved, "live", verify, &mut report).await?;
+        import_live(source, verify, &mut report).await?;
         return Ok(report);
     };
 
@@ -254,4 +247,46 @@ async fn record(
 
 fn message(error: impl std::fmt::Display) -> laravel::Error {
     laravel::Error::msg(error.to_string())
+}
+
+pub fn select_sources(sources: Vec<Source>, keys: &[String]) -> laravel::Result<Vec<Source>> {
+    for key in keys {
+        if !sources.iter().any(|source| &source.key == key) {
+            return Err(laravel::Error::msg(format!("Unknown news source: {key}")));
+        }
+    }
+    if sources.is_empty() {
+        return Err(laravel::Error::msg("The news catalogue is empty"));
+    }
+
+    Ok(sources
+        .into_iter()
+        .filter(|source| keys.is_empty() || keys.contains(&source.key))
+        .collect())
+}
+
+pub async fn collect(
+    sources: &[Source],
+    interval: std::time::Duration,
+    mut report_result: impl FnMut(&Source, u64, laravel::Result<()>),
+) {
+    loop {
+        for source in sources {
+            let mut report = Report::default();
+            let result = import_live(source, false, &mut report).await;
+            report_result(source, report.inserted, result);
+        }
+        tokio::time::sleep(interval).await;
+    }
+}
+
+async fn import_live(source: &Source, verify: bool, report: &mut Report) -> laravel::Result<()> {
+    let response = fetch(&source.feed).await?;
+    let retrieved = laravel::now().timestamp();
+    let base = Url::parse(response.url()).unwrap_or_else(|_| source.feed.clone());
+    let entries = feed::parse(&response.text(), &base)?;
+    if entries.is_empty() {
+        return Err(laravel::Error::msg("Feed returned no usable entries"));
+    }
+    record(source, entries, retrieved, "live", verify, report).await
 }
