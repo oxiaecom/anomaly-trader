@@ -5,14 +5,14 @@ use url::Url;
 
 pub(super) struct Entry {
     pub id: Option<String>,
-    pub url: Option<String>,
+    pub url: Option<Url>,
     pub title: String,
     pub day: Option<NaiveDate>,
     pub time: Option<Timestamp>,
 }
 
 impl Entry {
-    pub(super) fn new(id: Option<String>, url: Option<String>, title: String, published: Option<&str>) -> Option<Self> {
+    pub(super) fn new(id: Option<String>, url: Option<Url>, title: String, published: Option<&str>) -> Option<Self> {
         if title.trim().is_empty() || (id.is_none() && url.is_none()) {
             return None;
         }
@@ -35,13 +35,35 @@ impl Entry {
     }
 }
 
-pub(super) fn canonical_url(base: &Url, reference: &str) -> Option<String> {
-    let mut url = base.join(reference).ok()?;
+pub(super) fn article_url(base: &Url, reference: &str) -> Option<Url> {
+    let url = base.join(reference).ok()?;
     if !matches!(url.scheme(), "https" | "http") || !url.username().is_empty() || url.password().is_some() {
         return None;
     }
+    Some(url)
+}
+
+pub(super) fn canonical_url(mut url: Url) -> String {
     url.set_fragment(None);
-    Some(url.into())
+    if let Some(query) = url.query() {
+        let retained = query
+            .split('&')
+            .filter(|parameter| {
+                let raw_name = parameter.split_once('=').map_or(*parameter, |(name, _)| name);
+                let name = url::form_urlencoded::parse(raw_name.as_bytes())
+                    .next()
+                    .map_or_else(String::new, |(name, _)| name.to_ascii_lowercase());
+                !name.starts_with("utm_")
+                    && !matches!(
+                        name.as_str(),
+                        "fbclid" | "gclid" | "dclid" | "msclkid" | "mc_cid" | "mc_eid"
+                    )
+            })
+            .collect::<Vec<_>>()
+            .join("&");
+        url.set_query((!retained.is_empty()).then_some(retained.as_str()));
+    }
+    url.into()
 }
 
 pub(super) fn parse(xml: &str, base: &Url) -> laravel::Result<Vec<Entry>> {
@@ -80,7 +102,7 @@ pub(super) fn parse(xml: &str, base: &Url) -> laravel::Result<Vec<Entry>> {
                             link_base = link_base.join(value).ok()?;
                         }
                     }
-                    canonical_url(&link_base, reference)
+                    article_url(&link_base, reference)
                 });
             Entry::new(
                 field(item, id_tag).map(str::to_owned),

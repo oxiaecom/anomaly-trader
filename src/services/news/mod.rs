@@ -9,7 +9,7 @@ use serde::Deserialize;
 use url::Url;
 
 use crate::models::DataSource;
-use feed::{Entry, canonical_url};
+use feed::{Entry, article_url, canonical_url};
 
 #[derive(Deserialize)]
 pub struct Source {
@@ -118,7 +118,7 @@ pub async fn run(source: &Source, range: Option<DateRange>, verify: bool) -> lar
                 let published = post.date_gmt.map(|value| format!("{value}Z"));
                 Entry::new(
                     Some(format!("wordpress:{}", post.id)),
-                    canonical_url(endpoint, &post.link),
+                    article_url(endpoint, &post.link),
                     post.title.rendered,
                     published.as_deref(),
                 )
@@ -194,13 +194,21 @@ async fn record(
             _ => report.undated += 1,
         }
         if let Some(publisher) = &publisher {
-            let reference = entry.url.as_deref().or(entry.id.as_deref()).expect("validated entry");
-            report.inserted += db::default_connection()?
+            let reference = entry
+                .url
+                .as_ref()
+                .map(Url::as_str)
+                .or(entry.id.as_deref())
+                .expect("validated entry");
+            let canonical = entry.url.clone().map(canonical_url);
+            let publication_date = entry.day.map(|day| day.to_string());
+            let connection = db::default_connection()?;
+            let inserted = connection
                 .query(
                     "INSERT INTO source_records
-                 (data_source_id, reference, published_at, retrieved_at, feed_key, entry_id,
-                  canonical_url, title, publication_date, acquisition)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                     (data_source_id, reference, published_at, retrieved_at, feed_key, entry_id,
+                      canonical_url, title, publication_date, acquisition)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
                 )
                 .bind(publisher.id)
                 .bind(reference)
@@ -208,13 +216,37 @@ async fn record(
                 .bind(retrieved)
                 .bind(source.key.as_str())
                 .bind(entry.id.as_deref())
-                .bind(entry.url.as_deref())
+                .bind(canonical.as_deref())
                 .bind(entry.title)
-                .bind(entry.day.map(|day| day.to_string()))
+                .bind(publication_date.as_deref())
                 .bind(acquisition)
                 .statement()
                 .await?
                 .rows_affected();
+            report.inserted += inserted;
+
+            if inserted == 0 && publication_date.is_some() {
+                connection
+                    .query(
+                        "UPDATE source_records
+                         SET published_at = ?, publication_date = ?
+                         WHERE id = (
+                             SELECT id FROM source_records
+                             WHERE feed_key = ? AND (entry_id = ? OR canonical_url = ?)
+                             ORDER BY entry_id IS ? DESC LIMIT 1
+                         )
+                         AND published_at IS NULL AND (publication_date IS NULL OR ? IS NOT NULL)",
+                    )
+                    .bind(entry.time)
+                    .bind(publication_date.as_deref())
+                    .bind(source.key.as_str())
+                    .bind(entry.id.as_deref())
+                    .bind(canonical.as_deref())
+                    .bind(entry.id.as_deref())
+                    .bind(entry.time)
+                    .statement()
+                    .await?;
+            }
         }
     }
     Ok(())

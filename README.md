@@ -85,7 +85,11 @@ stable between imports.
 
 Records in `source_records` are independent of research events. The first
 retrieval timestamp and acquisition method (`live` or `archive`) are retained
-when the source key and entry ID or normalized URL match. `published_at` is
+when the source key and entry ID or normalized URL match. URL matching ignores
+fragments and known tracking parameters (including `utm_*`); other query
+parameters and the original article reference are retained. A later import
+can fill in missing publication metadata or upgrade a date-only value to a
+timestamp without changing when or how the item first arrived. `published_at` is
 only set when a publication instant is known. Date-only values are stored in
 `publication_date`; a missing publication date stays null. Atom's update
 timestamp is not a publication timestamp. The importer does not store article
