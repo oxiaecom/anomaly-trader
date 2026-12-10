@@ -108,3 +108,8 @@ The initial archive run for 2024-01-02 through 2024-01-04 UTC observed:
 
 The other 98 feeds have no configured archive route; historical coverage for
 them was not verified.
+
+### Historical leadership-news corpus
+
+See the [historical corpus guide](docs/leadership-corpus.md) for the reviewed
+source manifest, isolated reload instructions and Perps replay coverage.
