@@ -82,9 +82,9 @@ jobs:
               if (files.length !== pull.changed_files) {
                 throw new Error('Could not verify every changed file. Split this pull request and rerun.')
               }
-              const protectedDirectories = ['.githooks', '.github/workflows']
-              const isGuardrail = (path) => protectedDirectories.some((directory) =>
-                path === directory || path?.startsWith(`${directory}/`)
+              const protectedPaths = ['AGENTS.md', 'CLAUDE.md', '.agents', '.githooks', '.github/workflows']
+              const isGuardrail = (path) => protectedPaths.some((protectedPath) =>
+                path === protectedPath || path?.startsWith(`${protectedPath}/`)
               )
               const changesGuardrails = files.some((file) => isGuardrail(file.filename) || isGuardrail(file.previous_filename))
               if (changesGuardrails) {
