@@ -1,0 +1,14 @@
+#!/bin/sh
+# AnomalyTrader managed Git hook
+
+types='feat|fix|docs|chore|test|refactor|perf|build|ci|style|revert'
+subject_pattern="^(${types})(\\([a-z0-9]+([-/][a-z0-9]+)*\\))?!?: [^[:space:]].*$"
+
+if subject=$(sed -n '1p' "$1") &&
+    printf '%s\n' "$subject" | LC_ALL=C grep -Eq "$subject_pattern"; then
+    exit 0
+fi
+
+printf '%s\n' 'Use a Conventional Commit subject in the form type(scope): description.' >&2
+printf '%s\n' 'Example: chore(git): add local contribution hooks' >&2
+exit 1

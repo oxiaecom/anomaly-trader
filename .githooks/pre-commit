@@ -1,0 +1,14 @@
+#!/bin/sh
+# AnomalyTrader managed Git hook
+
+types='feat|fix|docs|chore|test|refactor|perf|build|ci|style|revert'
+branch_pattern="^(${types})/[1-9][0-9]*-[a-z0-9]+(-[a-z0-9]+)*$"
+
+if branch=$(git symbolic-ref --quiet --short HEAD) &&
+    printf '%s\n' "$branch" | LC_ALL=C grep -Eq "$branch_pattern"; then
+    exit 0
+fi
+
+printf '%s\n' 'Commit on an issue branch named <type>/<issue>-<short-name>.' >&2
+printf '%s\n' 'Example: chore/4-add-git-hooks' >&2
+exit 1

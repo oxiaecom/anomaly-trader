@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+hooks_dir="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+marker='# AnomalyTrader managed Git hook'
+
+if git config --get core.hooksPath >/dev/null; then
+    printf '%s\n' 'An existing core.hooksPath is configured. Integrate these hooks into that setup manually.' >&2
+    exit 1
+fi
+
+for hook in pre-commit commit-msg; do
+    destination="$hooks_dir/$hook"
+    if [ -e "$destination" ] || [ -L "$destination" ]; then
+        if [ -L "$destination" ] || [ ! -f "$destination" ] ||
+            [ "$(sed -n '2p' "$destination")" != "$marker" ]; then
+            printf 'Existing hook kept at %s. Integrate the project hook manually.\n' "$destination" >&2
+            exit 1
+        fi
+    fi
+done
+
+mkdir -p "$hooks_dir"
+staging=$(mktemp -d "$hooks_dir/.anomalytrader.XXXXXX")
+trap 'rm -f "$staging/pre-commit" "$staging/commit-msg"; rmdir "$staging"' EXIT
+
+for hook in pre-commit commit-msg; do
+    install -m 0755 "$root/.githooks/$hook" "$staging/$hook"
+done
+for hook in pre-commit commit-msg; do
+    mv -f "$staging/$hook" "$hooks_dir/$hook"
+done
+
+printf '%s\n' 'Installed AnomalyTrader pre-commit and commit-msg hooks.'

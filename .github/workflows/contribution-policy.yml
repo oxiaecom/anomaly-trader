@@ -77,8 +77,36 @@ jobs:
                   throw new Error(`Commit ${commit.sha.slice(0, 12)} must be a non-merge Conventional Commit.`)
                 }
               }
+
+              const files = await github.paginate(github.rest.pulls.listFiles, { ...params, per_page: 100 })
+              if (files.length !== pull.changed_files) {
+                throw new Error('Could not verify every changed file. Split this pull request and rerun.')
+              }
+              const protectedDirectories = ['.githooks', '.github/workflows']
+              const isGuardrail = (path) => protectedDirectories.some((directory) =>
+                path === directory || path?.startsWith(`${directory}/`)
+              )
+              const changesGuardrails = files.some((file) => isGuardrail(file.filename) || isGuardrail(file.previous_filename))
+              if (changesGuardrails) {
+                const approval = `Approve guardrail changes: ${pull.head.sha}`
+                const comments = await github.paginate(github.rest.issues.listComments, {
+                  ...context.repo, issue_number: pull.number, per_page: 100,
+                })
+                const ownerApproved = comments.some((comment) =>
+                  comment.user?.id === pull.base.repo.owner.id && comment.body?.trim() === approval
+                )
+                if (!ownerApproved) {
+                  throw new Error(`The repository owner must comment "${approval}" and rerun this check.`)
+                }
+              }
+
+              const { data: latest } = await github.rest.pulls.get(params)
+              if (latest.head.sha !== pull.head.sha || latest.base.sha !== pull.base.sha
+                  || latest.title !== pull.title || latest.body !== pull.body) {
+                throw new Error('Pull request changed during validation. Rerun this check for the updated version.')
+              }
               await github.rest.repos.createCommitStatus({
-                ...status, state: 'success', description: 'Issue, branch and commits are valid',
+                ...status, state: 'success', description: 'Contribution rules passed',
               })
             } catch (error) {
               await github.rest.repos.createCommitStatus({
