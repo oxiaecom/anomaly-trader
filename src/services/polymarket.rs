@@ -60,11 +60,7 @@ struct CandlePage {
 struct TradeCandle(i64, String, String, String, String, String, i64);
 
 pub async fn import(external_id: i64, period: Period) -> laravel::Result<Vec<Candle>> {
-    let (_, symbol, company) = CONTRACTS
-        .iter()
-        .copied()
-        .find(|(id, _, _)| *id == external_id)
-        .ok_or_else(|| laravel::Error::msg("Unknown pilot contract"))?;
+    let (_, symbol, company) = contract(external_id)?;
     if period.end > laravel::now().timestamp().as_millisecond() {
         return Err(laravel::Error::msg("The exclusive end must not be in the future"));
     }
@@ -97,6 +93,7 @@ pub async fn import(external_id: i64, period: Period) -> laravel::Result<Vec<Can
 }
 
 pub async fn read(external_id: i64, period: Period) -> laravel::Result<Vec<Candle>> {
+    contract(external_id)?;
     let Some(instrument) = find_instrument(external_id).await? else {
         return Ok(Vec::new());
     };
@@ -109,6 +106,14 @@ pub async fn read(external_id: i64, period: Period) -> laravel::Result<Vec<Candl
         .order_by(Candle::window_start_ms.asc())
         .get()
         .await
+}
+
+fn contract(external_id: i64) -> laravel::Result<(i64, &'static str, &'static str)> {
+    CONTRACTS
+        .iter()
+        .copied()
+        .find(|(id, _, _)| *id == external_id)
+        .ok_or_else(|| laravel::Error::msg(format!("Unknown Polymarket contract ID: {external_id}")))
 }
 
 async fn find_instrument(external_id: i64) -> laravel::Result<Option<Instrument>> {
@@ -166,7 +171,7 @@ async fn import_day(instrument: &Instrument, start: i64, end: i64) -> laravel::R
             .upsert(
                 rows,
                 ["instrument_id", "window_start_ms"],
-                ["open", "high", "low", "close", "volume", "trades", "retrieved_at"],
+                ["open", "high", "low", "close", "volume", "trades"],
             )
             .await?;
     }

@@ -3,6 +3,7 @@ use app::services::polymarket::{self, Period};
 use laravel::http::client;
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use laravel::time::Timestamp;
 
 #[laravel::test]
 async fn candle_import_retries_and_preserves_gaps_and_order(_app: Application) -> laravel::Result<()> {
@@ -90,4 +91,66 @@ async fn independent_sources_can_later_support_an_event_without_an_instrument(
         Some(occurred_at)
     );
     Ok(())
+}
+
+#[laravel::test]
+async fn candle_reimport_preserves_first_retrieval(app: Application) -> laravel::Result<()> {
+    let period = Period::new("2026-01-01T00:00:00Z".parse()?, "2026-01-01T00:05:00Z".parse()?)?;
+    let window = 1_767_225_600_000_i64;
+    let _http = client::fake().with(
+        "api.perpetuals.polymarket.com/*",
+        client::sequence()
+            .push(json!({ "more": false, "data": [[window, "1", "2", "1", "1", "7", 3]] }))
+            .push(json!({ "more": false, "data": [[window, "1", "2", "1", "2", "8", 4]] })),
+    );
+    let first_retrieval: Timestamp = "2026-01-02T00:00:00Z".parse()?;
+    let second_retrieval: Timestamp = "2026-01-03T00:00:00Z".parse()?;
+    {
+        let _time = app.travel_to(first_retrieval);
+        let first = polymarket::import(19, period).await?;
+        assert_eq!(first[0].retrieved_at, first_retrieval);
+    }
+    let _time = app.travel_to(second_retrieval);
+    let stored = polymarket::import(19, period).await?;
+    app.assert_database_count("candles", 1).await;
+    assert_eq!(stored.len(), 1);
+    assert_eq!(stored[0].window_start_ms, window);
+    assert_eq!(stored[0].close, "2");
+    assert_eq!(stored[0].retrieved_at, first_retrieval);
+    Ok(())
+}
+
+#[laravel::test]
+async fn research_commands_reject_blank_fields_without_writing(app: Application) {
+    app.command_args(["research:add-event", " 	 "])
+        .await
+        .assert_failed()
+        .assert_error_output_contains("Event description must not be blank");
+    app.assert_database_count("research_events", 0).await;
+
+    for (publisher, reference, error) in [
+        (" 	 ", "https://example.org/decision", "Publisher must not be blank"),
+        ("Example publisher", " 	 ", "Source reference must not be blank"),
+    ] {
+        app.command_args(["research:add-source", publisher, reference])
+            .await
+            .assert_failed()
+            .assert_error_output_contains(error);
+        app.assert_database_count("data_sources", 0).await;
+        app.assert_database_count("source_records", 0).await;
+    }
+}
+
+#[laravel::test]
+async fn read_candles_distinguishes_unknown_contract_from_empty_history(app: Application) {
+    let start = "2026-01-01T00:00:00Z";
+    let end = "2026-01-01T00:05:00Z";
+    app.command_args(["research:read-candles", "999999", start, end])
+        .await
+        .assert_failed()
+        .assert_error_output_contains("Unknown Polymarket contract ID: 999999");
+    app.command_args(["research:read-candles", "19", start, end])
+        .await
+        .assert_exit_code(0)
+        .assert_no_output();
 }

@@ -13,6 +13,12 @@ async fn add_source(
     #[arg(long)] published_at: Option<Timestamp>,
     console: &mut Console,
 ) -> laravel::Result<()> {
+    if publisher.trim().is_empty() {
+        return Err(laravel::Error::msg("Publisher must not be blank"));
+    }
+    if reference.trim().is_empty() {
+        return Err(laravel::Error::msg("Source reference must not be blank"));
+    }
     db::table("data_sources")
         .upsert([values! { name: publisher.as_str() }], ["name"], ["name"])
         .await?;
@@ -39,6 +45,9 @@ async fn add_event(
     #[arg(long)] occurred_at: Option<Timestamp>,
     console: &mut Console,
 ) -> laravel::Result<()> {
+    if description.trim().is_empty() {
+        return Err(laravel::Error::msg("Event description must not be blank"));
+    }
     let event = create!(ResearchEvent {
         description: description,
         scheduled_at: scheduled_at,
