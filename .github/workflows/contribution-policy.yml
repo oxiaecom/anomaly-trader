@@ -1,0 +1,88 @@
+name: Contribution policy
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  issues: read
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: contribution-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Run trusted workflow code only. This job does not check out the pull request.
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const params = { ...context.repo, pull_number: context.issue.number }
+            const { data: pull } = await github.rest.pulls.get(params)
+            const status = {
+              ...context.repo,
+              sha: pull.head.sha,
+              context: 'Issue, branch and commits',
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+            }
+            await github.rest.repos.createCommitStatus({
+              ...status, state: 'pending', description: 'Validating contribution metadata',
+            })
+
+            try {
+              const types = 'feat|fix|docs|chore|test|refactor|perf|build|ci|style|revert'
+              const branchPattern = new RegExp(`^(${types})/([1-9][0-9]*)-[a-z0-9]+(?:-[a-z0-9]+)*$`)
+              const subjectPattern = new RegExp(`^(${types})(\\([a-z0-9]+(?:[-/][a-z0-9]+)*\\))?!?: \\S.*$`)
+              const branch = branchPattern.exec(pull.head.ref)
+              if (!branch) {
+                throw new Error('Use a branch named <type>/<issue>-<short-name>.')
+              }
+              if (!subjectPattern.test(pull.title)) {
+                throw new Error('Use Conventional Commits format for the pull request title.')
+              }
+
+              const issueNumber = Number(branch[2])
+              const { repository } = await github.graphql(`
+                query($owner: String!, $repo: String!, $pull: Int!) {
+                  repository(owner: $owner, name: $repo) {
+                    pullRequest(number: $pull) {
+                      closingIssuesReferences(first: 2) {
+                        totalCount
+                        nodes { number repository { nameWithOwner } }
+                      }
+                    }
+                  }
+                }`, { ...context.repo, pull: params.pull_number })
+              const links = repository.pullRequest.closingIssuesReferences
+              const issue = links.nodes[0]
+              const fullName = `${context.repo.owner}/${context.repo.repo}`
+              if (links.totalCount !== 1 || issue?.number !== issueNumber
+                  || issue.repository.nameWithOwner.toLowerCase() !== fullName.toLowerCase()) {
+                throw new Error(`Link exactly one issue in this repository with Closes #${issueNumber}.`)
+              }
+
+              const commits = await github.paginate(github.rest.pulls.listCommits, { ...params, per_page: 100 })
+              if (commits.length === 0 || commits.length !== pull.commits) {
+                throw new Error('Could not validate every commit. Rebase or split this pull request and rerun.')
+              }
+              for (const commit of commits) {
+                const subject = commit.commit.message.split(/\r?\n/, 1)[0]
+                if (commit.parents.length !== 1 || !subjectPattern.test(subject)) {
+                  throw new Error(`Commit ${commit.sha.slice(0, 12)} must be a non-merge Conventional Commit.`)
+                }
+              }
+              await github.rest.repos.createCommitStatus({
+                ...status, state: 'success', description: 'Issue, branch and commits are valid',
+              })
+            } catch (error) {
+              await github.rest.repos.createCommitStatus({
+                ...status, state: 'failure', description: 'See the workflow log for validation details',
+              })
+              core.setFailed(error.message)
+            }
