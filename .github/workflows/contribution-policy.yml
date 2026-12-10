@@ -6,6 +6,7 @@ on:
     types: [opened, reopened, synchronize, edited, ready_for_review]
 
 permissions:
+  contents: read
   issues: read
   pull-requests: read
   statuses: write
@@ -20,6 +21,10 @@ jobs:
     timeout-minutes: 5
     steps:
       # Run trusted workflow code only. This job does not check out the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -87,16 +92,57 @@ jobs:
                 path === protectedPath || path?.startsWith(`${protectedPath}/`)
               )
               const changesGuardrails = files.some((file) => isGuardrail(file.filename) || isGuardrail(file.previous_filename))
-              if (changesGuardrails) {
-                const approval = `Approve guardrail changes: ${pull.head.sha}`
-                const comments = await github.paginate(github.rest.issues.listComments, {
+              let comments
+              async function ownerApproved(approval) {
+                comments ??= await github.paginate(github.rest.issues.listComments, {
                   ...context.repo, issue_number: pull.number, per_page: 100,
                 })
-                const ownerApproved = comments.some((comment) =>
+                return comments.some((comment) =>
                   comment.user?.id === pull.base.repo.owner.id && comment.body?.trim() === approval
                 )
-                if (!ownerApproved) {
+              }
+              if (changesGuardrails) {
+                const approval = `Approve guardrail changes: ${pull.head.sha}`
+                if (!await ownerApproved(approval)) {
                   throw new Error(`The repository owner must comment "${approval}" and rerun this check.`)
+                }
+              }
+
+              const rustFiles = files.filter((file) =>
+                file.filename.endsWith('.rs') || file.previous_filename?.endsWith('.rs')
+              )
+              if (rustFiles.length) {
+                const rationale = /^Rust test exception reason:[ \t]*([^\r\n]+)/m.exec(pull.body ?? '')?.[1].trim()
+                const approval = `Approve Rust test exception: ${pull.head.sha}`
+                if (!rationale || !await ownerApproved(approval)) {
+                  const { testPolicy } = require('./.github/workflows/rust-test-policy.cjs')
+                  const { data: comparison } = await github.rest.repos.compareCommitsWithBasehead({
+                    ...context.repo, basehead: `${pull.base.sha}...${pull.head.sha}`, per_page: 1,
+                  })
+                  const mergeBase = comparison.merge_base_commit.sha
+                  async function readRust(path, ref) {
+                    if (!path?.endsWith('.rs')) return ''
+                    const { data } = await github.rest.repos.getContent({ ...context.repo, path, ref })
+                    if (data.type !== 'file' || data.encoding !== 'base64') {
+                      throw new Error(`Could not verify Rust source: ${path}`)
+                    }
+                    return Buffer.from(data.content, 'base64').toString('utf8')
+                  }
+                  const changes = []
+                  for (const file of rustFiles) {
+                    const oldPath = file.status === 'added' ? null : file.previous_filename ?? file.filename
+                    const newPath = file.status === 'removed' ? null : file.filename
+                    const [before, after] = await Promise.all([
+                      readRust(oldPath, mergeBase), readRust(newPath, pull.head.sha),
+                    ])
+                    changes.push({ oldPath, newPath, before, after })
+                  }
+                  if (!testPolicy(changes)) {
+                    throw new Error(
+                      'Rust changes require a new or updated test body. To request an exception, add ' +
+                      `"Rust test exception reason: <reason>" to the PR and ask the owner to comment "${approval}".`
+                    )
+                  }
                 }
               }
 
