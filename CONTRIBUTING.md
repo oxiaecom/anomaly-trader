@@ -2,6 +2,12 @@
 
 Open or pick a GitHub issue before starting a change. Agree on the scope and acceptance criteria in the issue. Keep each branch and pull request focused on one issue.
 
+## Development agent worktrees
+
+Before editing code, use a dedicated Git worktree for the issue with an issue branch based on current `main`. Reuse the worktree if the session is already in the dedicated worktree for that issue. Verify the checkout and branch with `git worktree list` and `git status --short --branch`.
+
+Do not edit files or switch branches in Ricardo’s VS Code checkout, or stop or restart his running app. If local verification needs an app instance, run it from the issue worktree with separate ports and a separate SQLite database.
+
 ## Branches and commits
 
 - Branch from `main`. Use `<type>/<issue>-<short-name>`, for example `chore/2-install-laravel-rust-svelte`. Use lowercase letters, digits and hyphens in the short name.

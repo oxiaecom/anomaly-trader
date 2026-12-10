@@ -6,7 +6,7 @@ AnomalyTrader is an open-source trading research platform built with Laravel Rus
 
 1. Write a specification for the GitHub issue. Include the goal, scope, constraints, acceptance criteria, and verification plan.
 2. Share the specification and proposed GitHub actions with Ricardo. Wait for his approval before editing files or publishing anything on GitHub. An approved plan covers the steps named in it. Discuss scope changes before acting on them.
-3. Work on one issue at a time. Start an issue branch from the current `main` and follow [CONTRIBUTING.md](CONTRIBUTING.md) for branch names, commit messages, and issue links. Preserve unrelated work in the checkout.
+3. Work on one issue at a time. Before editing code, use a dedicated Git worktree for that issue on an issue branch from the current `main`. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for worktree isolation, branch names, commit messages, and issue links. Leave Ricardo’s VS Code checkout, its checked-out branch, and his running app untouched. If you need to run the app locally, use separate ports and a separate SQLite database.
 
 ## Carry the issue through to a passing pull request
 
