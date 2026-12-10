@@ -205,6 +205,26 @@ mod tests {
     }
 
     #[test]
+    fn baseline_does_not_promote_denial_or_someone_elses_dismissal() {
+        for text in [
+            "Aster denied that it fired its CEO",
+            "The CEO fired the executive assistant",
+        ] {
+            let result = classify(21, &[text]);
+            assert_eq!(result.label, Label::Uncertain);
+            assert_eq!(result.evidence, Some(text));
+            assert_eq!(result.person, None);
+        }
+    }
+
+    #[test]
+    fn baseline_misses_a_return_without_a_reappointment_cue() {
+        let result = classify(22, &["Ana Vale returns as CEO of Aster"]);
+        assert_eq!(result.label, Label::Unrelated);
+        assert_eq!(result.evidence, None);
+    }
+
+    #[test]
     fn extracts_only_supported_entities_and_abstains_on_conflict() {
         let headline = "Cedar appointed Ana Vale as CFO";
         let result = classify(18, &[headline]);

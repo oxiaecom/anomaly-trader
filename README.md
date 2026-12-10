@@ -98,6 +98,45 @@ debug run measured 698 µs for 19 rule predictions versus 250 µs for the model
 (excluding training); process peak RSS was about 9.8 versus 10.0 MiB. These
 single-run figures do not establish a production performance ranking.
 
+### Grouped archive pilot
+
+A separate English-language archive pilot used 12 hand-labeled training
+passages from 7 groups and 11 test passages from 6 disjoint groups. Sources
+included SEC filings, corporate press rooms and archived reporting from
+2011–2026. The local annotation manifest records the excerpt, URL, label
+and event group. Repeated coverage, syndicated copies and multiple facts
+from one succession episode stayed in one split; both group and source-URL
+overlap were checked before evaluation. The corpus is not tracked in Git.
+
+These counts are per passage, not per unique event. FP means a prediction
+of that label for a different reference label; FN means a reference passage
+with that label that was predicted differently. “As uncertain” is counted
+within each reference row (and is a correct result for the uncertain row).
+
+| Reference label | Support | Rules FP | Rules FN | Rules as uncertain | Model FP | Model FN | Model as uncertain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dismissal | 3 | 0 | 3 | 1 | 2 | 2 | 2 |
+| Voluntary departure | 1 | 0 | 1 | 0 | 1 | 1 | 1 |
+| Appointment | 1 | 0 | 1 | 1 | 0 | 1 | 0 |
+| Reappointment | 3 | 0 | 3 | 1 | 0 | 3 | 2 |
+| Unrelated | 2 | 5 | 1 | 1 | 0 | 2 | 1 |
+| Uncertain | 1 | 4 | 0 | 1 | 6 | 0 | 1 |
+
+Both scored 2/11. The rules emitted no positive event labels, missing all
+eight confirmed event passages, and returned uncertainty 5/11 times. The model
+caught one dismissal, issued three false event labels (two dismissals and
+one voluntary departure), and returned uncertainty 7/11 times. Both missed
+all three returns. This small, deliberately difficult sample includes passages
+whose correct label depends on the wider source context. It is not a production
+accuracy estimate. Keep the rules unchanged as the baseline.
+
+An isolated integration test against the open importer PR
+[#21](https://github.com/oxiaecom/anomaly-trader/pull/21) at `88dfaa33`
+passed using a synthetic RSS fixture and SQLite. It exercises import, retry,
+stored title lookup, evidence attribution, denial handling and preservation
+of separate IDs for distinct source records. This is not a live-feed test.
+The adapter and permanent integration test still await the importer on main.
+
 ## Checks
 
 ```sh
