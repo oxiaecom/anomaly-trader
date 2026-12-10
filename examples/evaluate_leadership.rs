@@ -87,7 +87,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             if mode == "model" {
                 return predict(text, &classes, &vocabulary);
             }
-            match classify(0, &[text]).label {
+            let passages: Vec<_> = text.split('\t').collect();
+            match classify(0, &passages).label {
                 Label::Dismissal => 0,
                 Label::VoluntaryDeparture => 1,
                 Label::Appointment => 2,

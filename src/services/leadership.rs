@@ -66,6 +66,21 @@ const QUALIFIERS: &[&str] = &[
     "if",
 ];
 
+/// Classify an imported headline, optionally with an original source passage
+/// supplied by the caller. Older source records without text are not classified.
+pub fn classify_record<'a>(
+    record: &'a crate::models::SourceRecord,
+    passage: Option<&'a str>,
+) -> Option<Classification<'a>> {
+    let headline = record.title.as_deref().filter(|text| !text.trim().is_empty());
+    let passage = passage.filter(|text| !text.trim().is_empty());
+    match (headline, passage) {
+        (Some(headline), Some(passage)) => Some(classify(record.id, &[headline, passage])),
+        (Some(text), None) | (None, Some(text)) => Some(classify(record.id, &[text])),
+        (None, None) => None,
+    }
+}
+
 /// Classify one English-language source record without writing or merging records.
 /// Supply the original text as separate passages (e.g. headline and summary).
 /// Evidence borrows the exact input passage; entity fields are populated only

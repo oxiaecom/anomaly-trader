@@ -44,8 +44,11 @@ from Rust with original English text. The serializable result includes the sourc
 ID, classifier version, label, optional verbatim evidence, and optional company,
 person and role. Entity extraction currently covers explicit “company appointed
 person as role” and equivalent reappointment constructions. No record is
-created, altered or merged. The import adapter awaits the source text contract in
-[#15](https://github.com/oxiaecom/anomaly-trader/issues/15).
+created, altered or merged. For news records from
+[#15](https://github.com/oxiaecom/anomaly-trader/issues/15), call
+`classify_record(&record, passage)`. The importer stores a title, not article
+text. Pass an optional original source passage; when neither input contains
+text, the adapter returns `None`.
 
 The labels are `dismissal`, `voluntary_departure`, `appointment`,
 `reappointment`, `unrelated` (no recognized event cue), and `uncertain`
@@ -130,12 +133,55 @@ all three returns. This small, deliberately difficult sample includes passages
 whose correct label depends on the wider source context. It is not a production
 accuracy estimate. Keep the rules unchanged as the baseline.
 
-An isolated integration test against the open importer PR
-[#21](https://github.com/oxiaecom/anomaly-trader/pull/21) at `88dfaa33`
-passed using a synthetic RSS fixture and SQLite. It exercises import, retry,
-stored title lookup, evidence attribution, denial handling and preservation
-of separate IDs for distinct source records. This is not a live-feed test.
-The adapter and permanent integration test still await the importer on main.
+### GPU-trained comparison
+
+The original benchmark stays unchanged: 38 headlines, 33 event groups.
+Ten rows from nine groups have a short reviewed source passage, covering all
+six labels. Compare with and without passages on those same ten rows; their
+availability-selected subset is not representative of the full benchmark.
+
+Training used 33 rows from 31 groups: 18 synthetic examples, five eligible
+older archive examples and ten new examples in a local
+[#22](https://github.com/oxiaecom/anomaly-trader/issues/22) training slice.
+The additional records come from SEC filings and public archives, with URLs
+and event groups recorded locally. Comtech, Starbucks's 2022 succession and
+Tesla's CEO-search denial were excluded from training as entire episodes,
+including reports with different URLs. Data and weights remain outside Git.
+
+The experimental model is a 12,294-parameter linear model over hashed word
+unigrams and bigrams, trained on an Apple M4 Pro GPU with MLX 0.32.5. Both
+input views are presented during training; the same weights and fixed 0.55
+abstention threshold apply in every test. Re-run with local UTF-8 TSV files
+whose header has `group`, `url`, `label`, `headline` and `passage`:
+
+```sh
+cargo build --locked --example evaluate_leadership
+uv run --no-project --with mlx==0.32.5 python scripts/evaluate-leadership-gpu.py \
+  target/debug/examples/evaluate_leadership \
+  /path/to/train.tsv /path/to/benchmark-with-passages.tsv /path/to/weights.safetensors
+```
+
+Each triple is **false positives / false negatives / predictions of uncertain
+on rows with this reference label**. The script also prints confusion matrices.
+
+| Label | Rules: all headlines | GPU: all headlines | Rules: paired, headline only | GPU: paired, headline only | Rules: paired, with passage | GPU: paired, with passage |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dismissal | 0 / 6 / 0 | 1 / 6 / 4 | 0 / 2 / 0 | 1 / 2 / 2 | 0 / 2 / 1 | 2 / 1 / 0 |
+| Voluntary departure | 0 / 6 / 0 | 1 / 5 / 3 | 0 / 2 / 0 | 0 / 2 / 0 | 0 / 2 / 1 | 0 / 2 / 1 |
+| Appointment | 0 / 6 / 0 | 11 / 1 / 1 | 0 / 1 / 0 | 4 / 0 / 0 | 0 / 1 / 1 | 4 / 0 / 0 |
+| Reappointment | 0 / 6 / 0 | 1 / 5 / 0 | 0 / 3 / 0 | 1 / 2 / 0 | 0 / 3 / 0 | 0 / 2 / 0 |
+| Unrelated | 31 / 0 / 0 | 3 / 3 / 0 | 9 / 0 / 0 | 0 / 1 / 0 | 6 / 0 / 0 | 0 / 1 / 0 |
+| Uncertain | 0 / 7 / 1 | 8 / 5 / 3 | 0 / 1 / 0 | 2 / 1 / 0 | 3 / 1 / 0 | 1 / 1 / 0 |
+
+On all headlines: rules 7/38 correct, one abstention, no event predictions;
+GPU model 13/38, 11 abstentions and 14 false event labels. On the paired
+subset, adding passages moved the model from 2/10 to 3/10 with six false
+event labels in both modes. The rules stayed at 1/10. Keep the experimental
+model out of the production path: higher recall came with false signals.
+
+The integration test uses synthetic RSS and isolated SQLite, exercises
+retry and distinct source IDs, and checks evidence from an imported title
+and from a caller-supplied passage. It does not require a live feed.
 
 ## Checks
 
