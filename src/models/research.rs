@@ -37,6 +37,12 @@ pub struct SourceRecord {
     pub reference: String,
     pub published_at: Option<Timestamp>,
     pub retrieved_at: Timestamp,
+    pub feed_key: Option<String>,
+    pub entry_id: Option<String>,
+    pub canonical_url: Option<String>,
+    pub title: Option<String>,
+    pub publication_date: Option<String>,
+    pub acquisition: Option<String>,
 }
 
 #[model]

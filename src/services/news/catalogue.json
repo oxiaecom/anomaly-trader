@@ -1,0 +1,504 @@
+[
+  {
+    "key": "abc-au",
+    "publisher": "ABC News Australia",
+    "feed": "https://www.abc.net.au/news/feed/2942460/rss.xml"
+  },
+  {
+    "key": "al-jazeera",
+    "publisher": "Al Jazeera",
+    "feed": "https://www.aljazeera.com/xml/rss/all.xml"
+  },
+  {
+    "key": "ars-technica",
+    "publisher": "Ars Technica",
+    "feed": "https://feeds.arstechnica.com/arstechnica/index"
+  },
+  {
+    "key": "bank-of-england",
+    "publisher": "Bank of England",
+    "feed": "https://www.bankofengland.co.uk/rss/news"
+  },
+  {
+    "key": "bbc-business",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/business/rss.xml"
+  },
+  {
+    "key": "bbc-education",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/education/rss.xml"
+  },
+  {
+    "key": "bbc-england",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/england/rss.xml"
+  },
+  {
+    "key": "bbc-entertainment-and-arts",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"
+  },
+  {
+    "key": "bbc-health",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/health/rss.xml"
+  },
+  {
+    "key": "bbc-northern-ireland",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/northern_ireland/rss.xml"
+  },
+  {
+    "key": "bbc-politics",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/politics/rss.xml"
+  },
+  {
+    "key": "bbc-science-and-environment",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+  },
+  {
+    "key": "bbc-scotland",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/scotland/rss.xml"
+  },
+  {
+    "key": "bbc-technology",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+  },
+  {
+    "key": "bbc-top",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/rss.xml"
+  },
+  {
+    "key": "bbc-uk",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/uk/rss.xml"
+  },
+  {
+    "key": "bbc-wales",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/wales/rss.xml"
+  },
+  {
+    "key": "bbc-world",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/world/rss.xml"
+  },
+  {
+    "key": "bbc-world-africa",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/world/africa/rss.xml"
+  },
+  {
+    "key": "bbc-world-asia",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/world/asia/rss.xml"
+  },
+  {
+    "key": "bbc-world-europe",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/world/europe/rss.xml"
+  },
+  {
+    "key": "bbc-world-latin-america",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml"
+  },
+  {
+    "key": "bbc-world-middle-east",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml"
+  },
+  {
+    "key": "bbc-world-us-and-canada",
+    "publisher": "BBC News",
+    "feed": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml"
+  },
+  {
+    "key": "dw",
+    "publisher": "Deutsche Welle",
+    "feed": "https://rss.dw.com/rdf/rss-en-all"
+  },
+  {
+    "key": "ecb",
+    "publisher": "European Central Bank",
+    "feed": "https://www.ecb.europa.eu/rss/press.html"
+  },
+  {
+    "key": "eia",
+    "publisher": "U.S. Energy Information Administration",
+    "feed": "https://www.eia.gov/rss/todayinenergy.xml"
+  },
+  {
+    "key": "engadget",
+    "publisher": "Engadget",
+    "feed": "https://www.engadget.com/rss.xml"
+  },
+  {
+    "key": "fd",
+    "publisher": "Het Financieele Dagblad",
+    "feed": "https://fd.nl/?rss"
+  },
+  {
+    "key": "federal-reserve",
+    "publisher": "Federal Reserve",
+    "feed": "https://www.federalreserve.gov/feeds/press_all.xml"
+  },
+  {
+    "key": "france24",
+    "publisher": "France 24",
+    "feed": "https://www.france24.com/en/rss"
+  },
+  {
+    "key": "guardian-australia-news",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/australia-news/rss"
+  },
+  {
+    "key": "guardian-books",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/books/rss"
+  },
+  {
+    "key": "guardian-business",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/business/rss"
+  },
+  {
+    "key": "guardian-culture",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/culture/rss"
+  },
+  {
+    "key": "guardian-education",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/education/rss"
+  },
+  {
+    "key": "guardian-environment",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/environment/rss"
+  },
+  {
+    "key": "guardian-film",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/film/rss"
+  },
+  {
+    "key": "guardian-food",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/food/rss"
+  },
+  {
+    "key": "guardian-football",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/football/rss"
+  },
+  {
+    "key": "guardian-law",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/law/rss"
+  },
+  {
+    "key": "guardian-media",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/media/rss"
+  },
+  {
+    "key": "guardian-money",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/money/rss"
+  },
+  {
+    "key": "guardian-music",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/music/rss"
+  },
+  {
+    "key": "guardian-politics",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/politics/rss"
+  },
+  {
+    "key": "guardian-science",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/science/rss"
+  },
+  {
+    "key": "guardian-society",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/society/rss"
+  },
+  {
+    "key": "guardian-sport",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/sport/rss"
+  },
+  {
+    "key": "guardian-technology",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/technology/rss"
+  },
+  {
+    "key": "guardian-travel",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/travel/rss"
+  },
+  {
+    "key": "guardian-uk-news",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/uk-news/rss"
+  },
+  {
+    "key": "guardian-us-news",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/us-news/rss"
+  },
+  {
+    "key": "guardian-world",
+    "publisher": "The Guardian",
+    "feed": "https://www.theguardian.com/world/rss"
+  },
+  {
+    "key": "hacker-news",
+    "publisher": "Hacker News",
+    "feed": "https://news.ycombinator.com/rss"
+  },
+  {
+    "key": "hn-frontier",
+    "publisher": "MIT Technology Review",
+    "feed": "https://www.technologyreview.com/feed/"
+  },
+  {
+    "key": "mit-news",
+    "publisher": "MIT News",
+    "feed": "https://news.mit.edu/rss/feed"
+  },
+  {
+    "key": "nasa",
+    "publisher": "NASA",
+    "feed": "https://www.nasa.gov/rss/dyn/breaking_news.rss",
+    "wordpress_archive": "https://www.nasa.gov/wp-json/wp/v2/posts"
+  },
+  {
+    "key": "nature",
+    "publisher": "Nature",
+    "feed": "https://www.nature.com/nature.rss"
+  },
+  {
+    "key": "nos",
+    "publisher": "NOS",
+    "feed": "https://feeds.nos.nl/nosnieuwsalgemeen"
+  },
+  {
+    "key": "npr-arts",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1008/rss.xml"
+  },
+  {
+    "key": "npr-books",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1032/rss.xml"
+  },
+  {
+    "key": "npr-business",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1006/rss.xml"
+  },
+  {
+    "key": "npr-education",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1013/rss.xml"
+  },
+  {
+    "key": "npr-health",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1128/rss.xml"
+  },
+  {
+    "key": "npr-movies",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1045/rss.xml"
+  },
+  {
+    "key": "npr-music",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1039/rss.xml"
+  },
+  {
+    "key": "npr-politics",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1014/rss.xml"
+  },
+  {
+    "key": "npr-science",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1007/rss.xml"
+  },
+  {
+    "key": "npr-technology",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1019/rss.xml"
+  },
+  {
+    "key": "npr-top",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1001/rss.xml"
+  },
+  {
+    "key": "npr-us",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1003/rss.xml"
+  },
+  {
+    "key": "npr-world",
+    "publisher": "NPR",
+    "feed": "https://feeds.npr.org/1004/rss.xml"
+  },
+  {
+    "key": "nyt-africa",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Africa.xml"
+  },
+  {
+    "key": "nyt-americas",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Americas.xml"
+  },
+  {
+    "key": "nyt-artanddesign",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/ArtandDesign.xml"
+  },
+  {
+    "key": "nyt-arts",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml"
+  },
+  {
+    "key": "nyt-asiapacific",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/AsiaPacific.xml"
+  },
+  {
+    "key": "nyt-books",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Books.xml"
+  },
+  {
+    "key": "nyt-business",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"
+  },
+  {
+    "key": "nyt-dealbook",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Dealbook.xml"
+  },
+  {
+    "key": "nyt-economy",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml"
+  },
+  {
+    "key": "nyt-europe",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Europe.xml"
+  },
+  {
+    "key": "nyt-health",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml"
+  },
+  {
+    "key": "nyt-homepage",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"
+  },
+  {
+    "key": "nyt-middleeast",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/MiddleEast.xml"
+  },
+  {
+    "key": "nyt-nyregion",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/NYRegion.xml"
+  },
+  {
+    "key": "nyt-personaltech",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/PersonalTech.xml"
+  },
+  {
+    "key": "nyt-politics",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
+  },
+  {
+    "key": "nyt-science",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml"
+  },
+  {
+    "key": "nyt-space",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Space.xml"
+  },
+  {
+    "key": "nyt-technology",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml"
+  },
+  {
+    "key": "nyt-us",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/US.xml"
+  },
+  {
+    "key": "nyt-well",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/Well.xml"
+  },
+  {
+    "key": "nyt-world",
+    "publisher": "The New York Times",
+    "feed": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+  },
+  {
+    "key": "phys-org",
+    "publisher": "Phys.org",
+    "feed": "https://phys.org/rss-feed/"
+  },
+  {
+    "key": "sec",
+    "publisher": "U.S. Securities and Exchange Commission",
+    "feed": "https://www.sec.gov/news/pressreleases.rss"
+  },
+  {
+    "key": "space",
+    "publisher": "Space.com",
+    "feed": "https://www.space.com/feeds/all"
+  },
+  {
+    "key": "techcrunch",
+    "publisher": "TechCrunch",
+    "feed": "https://techcrunch.com/feed/",
+    "wordpress_archive": "https://techcrunch.com/wp-json/wp/v2/posts"
+  },
+  {
+    "key": "the-verge",
+    "publisher": "The Verge",
+    "feed": "https://www.theverge.com/rss/index.xml"
+  },
+  {
+    "key": "wired",
+    "publisher": "WIRED",
+    "feed": "https://www.wired.com/feed/rss"
+  }
+]
