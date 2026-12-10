@@ -37,6 +37,67 @@ cargo run -- research:add-event "Example rate decision" --occurred-at 2026-01-28
 cargo run -- research:link-source <event-id> <source-record-id>
 ```
 
+## Leadership news classification
+
+Call `app::services::leadership::classify(source_record_id, &[headline, summary])`
+from Rust with original English text. The serializable result includes the source
+ID, classifier version, label, optional verbatim evidence, and optional company,
+person and role. Entity extraction currently covers explicit “company appointed
+person as role” and equivalent reappointment constructions. No record is
+created, altered or merged. The import adapter awaits the source text contract in
+[#15](https://github.com/oxiaecom/anomaly-trader/issues/15).
+
+The labels are `dismissal`, `voluntary_departure`, `appointment`,
+`reappointment`, `unrelated` (no recognized event cue), and `uncertain`
+(qualified, unsupported or conflicting change cues). Treat these as research
+labels, not verified facts. The rule engine can miss unfamiliar wording and
+does not resolve dates, attribution, or all kinds of negation.
+
+### Initial engine comparison
+
+Use local UTF-8 TSV files outside the repository, with one label and original
+headline per row, separated by a tab (no header). Keep the training examples
+and the manually labeled test examples separate:
+
+```sh
+cargo build --locked --example evaluate_leadership
+/usr/bin/time -l target/debug/examples/evaluate_leadership rules /path/to/train.tsv /path/to/test.tsv
+/usr/bin/time -l target/debug/examples/evaluate_leadership model /path/to/train.tsv /path/to/test.tsv
+```
+
+The macOS time invocation reports peak RSS for the whole evaluator process.
+The evaluator also reports prediction time, mismatched rows and a confusion
+matrix. The model is add-one-smoothed multinomial naive Bayes over word counts;
+it abstains when no known words appear or its top two scores are within 2:1 odds.
+
+Pilot: 18 authored training examples and 19 separately authored and manually
+labeled test examples, all synthetic English headlines. No historical
+observation period and no external news data. The split holds out entire
+examples, including several paraphrases, but is not an independent real-news
+benchmark.
+
+| Label | Test examples | Rules correct | Model correct |
+| --- | ---: | ---: | ---: |
+| Dismissal | 3 | 2 | 2 |
+| Voluntary departure | 3 | 2 | 3 |
+| Appointment | 3 | 2 | 0 |
+| Reappointment | 3 | 2 | 2 |
+| Unrelated | 3 | 3 | 1 |
+| Uncertain | 4 | 4 | 3 |
+| Total | 19 | 15 | 11 |
+
+The rules missed one paraphrase per event class: removal, choosing to leave,
+promotion into an executive role, and mandate renewal. The model abstained
+on six otherwise classifiable headlines, read a mandate renewal as a new
+appointment, and read a denial as a dismissal. The rules returned uncertainty
+on 4/19 examples, versus 9/19 for the model.
+
+Select the rules for this pilot: more correct labels, no mistaken positive
+labels on this set, and no learned weights or runtime dependency. One macOS
+debug run measured 698 µs for 19 rule predictions versus 250 µs for the model
+(excluding training); process peak RSS was about 9.8 versus 10.0 MiB. These
+single-run figures do not establish a production performance ranking.
+
 ## Checks
 
 ```sh
