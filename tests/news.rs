@@ -189,3 +189,49 @@ async fn backfill_enriches_live_records_and_keeps_meaningful_query_parameters(ap
     assert_eq!(news::run(&source, Some(range), false).await?.inserted, 0);
     Ok(())
 }
+
+#[laravel::test]
+async fn imported_news_records_classify_without_collapsing_sources(_app: Application) -> laravel::Result<()> {
+    use app::services::leadership::{Label, classify_record};
+
+    let title = "Aster appointed Ana Vale as CEO";
+    let rss = format!(
+        r#"<rss version="2.0"><channel>
+        <item><guid>one</guid><link>https://example.org/one</link><title>{title}</title></item>
+        <item><guid>two</guid><link>https://example.org/two</link><title>{title}</title></item>
+        <item><guid>three</guid><link>https://example.org/three</link><title>Aster denied it fired its CEO</title></item>
+    </channel></rss>"#
+    );
+    let _http = client::fake().with("example.org/feed", client::response().body(rss));
+    let source = source();
+
+    assert_eq!(news::run(&source, None, false).await?.inserted, 3);
+    assert_eq!(news::run(&source, None, false).await?.inserted, 0);
+
+    let records = SourceRecord::query().get().await?;
+    let mut appointment_ids = Vec::new();
+    let mut denials = 0;
+    for record in records {
+        let headline = record.title.as_deref().expect("imported title");
+        let result = classify_record(&record, None).expect("classification");
+        assert_eq!(result.source_record_id, record.id);
+        assert_eq!(result.evidence, Some(headline));
+        if headline == title {
+            assert_eq!(result.label, Label::Appointment);
+            assert_eq!(result.person, Some("Ana Vale"));
+            appointment_ids.push(result.source_record_id);
+
+            let passage = "Aster denies the report";
+            let qualified = classify_record(&record, Some(passage)).expect("classification");
+            assert_eq!(qualified.label, Label::Uncertain);
+            assert_eq!(qualified.evidence, Some(passage));
+        } else {
+            assert_eq!(result.label, Label::Uncertain);
+            denials += 1;
+        }
+    }
+    assert_eq!(denials, 1);
+    assert_eq!(appointment_ids.len(), 2);
+    assert_ne!(appointment_ids[0], appointment_ids[1]);
+    Ok(())
+}
